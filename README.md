@@ -5,9 +5,11 @@ An interactive educational visualization of the RBMK nuclear reactor and the Che
 ## Features
 
 - **8 Interactive Scenes**: From reactor basics to the catastrophic events of April 26, 1986
+- **Professional Voice-Over**: Immersive narration using Web Speech API with multiple voice options
 - **Smooth Animations**: Neutron flows, steam bubbles, spinning turbines, and explosion effects
 - **Real-time Metrics**: Power and temperature monitoring during the disaster sequence
 - **Auto-play & Manual Navigation**: Watch automatically or control the pace yourself
+- **Accessibility Features**: Subtitles, voice controls, and keyboard navigation
 - **Responsive Design**: Works on desktop and mobile devices
 
 ## Project Structure
@@ -19,6 +21,8 @@ src/
 ├── components/
 │   ├── Background.jsx          # Dynamic background gradients and particles
 │   ├── Navigation.jsx          # Scene navigation controls
+│   ├── VoiceControls.jsx       # Voice-over controls and settings
+│   ├── Subtitles.jsx           # Accessibility subtitles
 │   ├── AnimationStyles.jsx     # CSS keyframe animations
 │   └── scenes/
 │       ├── TitleScene.jsx      # Welcome screen
@@ -30,9 +34,11 @@ src/
 │       └── DisasterScene.jsx   # Chernobyl disaster simulation
 ├── hooks/
 │   ├── useAnimations.js        # Neutron and steam animations
-│   └── useDisaster.js          # Disaster progression logic
+│   ├── useDisaster.js          # Disaster progression logic
+│   └── useSpeech.js            # Text-to-speech functionality
 ├── data/
-│   └── scenes.js              # Scene configuration data
+│   ├── scenes.js              # Scene configuration data
+│   └── narration.js           # Voice-over scripts and timing
 ├── RBMKCinematic.jsx          # Main component orchestrator
 └── App.jsx                    # Application entry point
 ```
@@ -77,11 +83,22 @@ The refactored modular structure provides:
 - **Scalability**: Easy to add new scenes or features
 - **Testing**: Components can be tested in isolation
 
-## Scene Navigation
+## Voice-Over & Navigation
 
-- **Auto-play**: Scenes advance automatically every 5 seconds
+- **Professional Narration**: Each scene includes detailed voice-over explanation
+- **Voice Controls**: Toggle voice on/off, select different voices, adjust settings
+- **Auto-play**: Scenes advance automatically (extended timing when voice is enabled)
 - **Manual Control**: Use the progress dots or Next button
+- **Subtitles**: Real-time subtitles for accessibility
 - **Pause/Resume**: Toggle auto-play at any time
+
+## Voice Features
+
+- **Web Speech API**: Uses browser's built-in text-to-speech
+- **Multiple Voices**: Choose from available system voices
+- **Smart Timing**: Auto-play adjusts to allow narration to complete
+- **Disaster Narration**: Special commentary during the Chernobyl sequence
+- **Accessibility**: Subtitles and voice controls for all users
 
 ## Development
 

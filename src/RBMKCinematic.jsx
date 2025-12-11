@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import Background from './components/Background';
 import Navigation from './components/Navigation';
 import AnimationStyles from './components/AnimationStyles';
+import VoiceControls from './components/VoiceControls';
+import Subtitles from './components/Subtitles';
 
 // Scene Components
 import TitleScene from './components/scenes/TitleScene';
@@ -16,24 +18,92 @@ import DisasterScene from './components/scenes/DisasterScene';
 
 // Data and Hooks
 import { scenes } from './data/scenes';
+import { narrationTexts, disasterNarration } from './data/narration';
 import { useAnimations } from './hooks/useAnimations';
 import { useDisaster } from './hooks/useDisaster';
+import { useSpeech } from './hooks/useSpeech';
 
 const RBMKCinematic = () => {
   const [scene, setScene] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [hasNarrated, setHasNarrated] = useState(new Set());
 
-  // Custom hooks for animations and disaster logic
+  // Custom hooks for animations, disaster logic, and speech
   const { neutronPositions, steamBubbles } = useAnimations(scene);
   const { disasterStep, power, temp, explosion } = useDisaster(scene);
+  const { 
+    isSupported, 
+    isSpeaking, 
+    voices, 
+    selectedVoice, 
+    setSelectedVoice, 
+    speak, 
+    stop 
+  } = useSpeech();
 
-  // Auto-play functionality
+  // Voice narration for scene changes
+  useEffect(() => {
+    if (voiceEnabled && !hasNarrated.has(scene)) {
+      const narrationKey = `scene-${scene}`;
+      const narration = narrationTexts[scene];
+      
+      if (narration) {
+        // Delay narration slightly to let scene transition complete
+        const timer = setTimeout(() => {
+          speak(narration.text, { rate: 0.85, pitch: 1.1 });
+          setHasNarrated(prev => new Set([...prev, scene]));
+        }, 800);
+        
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [scene, voiceEnabled, hasNarrated, speak]);
+
+  // Voice narration for disaster steps
+  useEffect(() => {
+    if (voiceEnabled && scene === 7 && disasterStep > 0) {
+      const narrationKey = `disaster-${disasterStep}`;
+      
+      if (!hasNarrated.has(narrationKey)) {
+        const narration = disasterNarration[disasterStep];
+        
+        if (narration) {
+          const timer = setTimeout(() => {
+            speak(narration, { rate: 0.9, pitch: 1.0 });
+            setHasNarrated(prev => new Set([...prev, narrationKey]));
+          }, 500);
+          
+          return () => clearTimeout(timer);
+        }
+      }
+    }
+  }, [scene, disasterStep, voiceEnabled, hasNarrated, speak]);
+
+  // Auto-play functionality with voice consideration
   useEffect(() => {
     if (autoPlay && scene < 7) {
-      const timer = setTimeout(() => setScene(scene + 1), 5000);
+      // Extend timing if voice is enabled to allow narration to complete
+      const delay = voiceEnabled ? 8000 : 5000;
+      const timer = setTimeout(() => setScene(scene + 1), delay);
       return () => clearTimeout(timer);
     }
-  }, [scene, autoPlay]);
+  }, [scene, autoPlay, voiceEnabled]);
+
+  // Handle scene changes - stop current narration and reset narration tracking for new scenes
+  const handleSceneChange = (newScene) => {
+    stop(); // Stop current narration
+    setScene(newScene);
+    // Don't reset hasNarrated to allow users to replay scenes without re-narration
+  };
+
+  // Handle voice toggle
+  const handleVoiceToggle = (enabled) => {
+    if (!enabled) {
+      stop(); // Stop current narration when disabling voice
+    }
+    setVoiceEnabled(enabled);
+  };
 
   const currentScene = scenes[scene];
 
@@ -73,6 +143,17 @@ const RBMKCinematic = () => {
       <div className="relative h-screen flex items-center justify-center">
         <Background scene={scene} disasterStep={disasterStep} />
         
+        <VoiceControls
+          isSupported={isSupported}
+          isSpeaking={isSpeaking}
+          voiceEnabled={voiceEnabled}
+          setVoiceEnabled={handleVoiceToggle}
+          voices={voices}
+          selectedVoice={selectedVoice}
+          setSelectedVoice={setSelectedVoice}
+          onStop={stop}
+        />
+        
         <div className="relative z-10 w-full max-w-6xl px-8">
           {renderScene()}
         </div>
@@ -82,7 +163,17 @@ const RBMKCinematic = () => {
           setAutoPlay={setAutoPlay}
           scenes={scenes}
           scene={scene}
-          setScene={setScene}
+          setScene={handleSceneChange}
+          isSpeaking={isSpeaking}
+        />
+
+        <Subtitles
+          scene={scene}
+          disasterStep={disasterStep}
+          isSpeaking={isSpeaking}
+          voiceEnabled={voiceEnabled}
+          narrationTexts={narrationTexts}
+          disasterNarration={disasterNarration}
         />
       </div>
 
