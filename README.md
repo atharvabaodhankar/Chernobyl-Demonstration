@@ -1,16 +1,93 @@
-# React + Vite
+# RBMK Reactor Cinematic Experience
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive educational visualization of the RBMK nuclear reactor and the Chernobyl disaster, built with React and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **8 Interactive Scenes**: From reactor basics to the catastrophic events of April 26, 1986
+- **Smooth Animations**: Neutron flows, steam bubbles, spinning turbines, and explosion effects
+- **Real-time Metrics**: Power and temperature monitoring during the disaster sequence
+- **Auto-play & Manual Navigation**: Watch automatically or control the pace yourself
+- **Responsive Design**: Works on desktop and mobile devices
 
-## React Compiler
+## Project Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The project has been refactored into a clean, modular architecture:
 
-## Expanding the ESLint configuration
+```
+src/
+├── components/
+│   ├── Background.jsx          # Dynamic background gradients and particles
+│   ├── Navigation.jsx          # Scene navigation controls
+│   ├── AnimationStyles.jsx     # CSS keyframe animations
+│   └── scenes/
+│       ├── TitleScene.jsx      # Welcome screen
+│       ├── UraniumFuelScene.jsx
+│       ├── GraphiteModeratorScene.jsx
+│       ├── WaterCoolantScene.jsx
+│       ├── PowerGenerationScene.jsx
+│       ├── ControlRodsScene.jsx
+│       └── DisasterScene.jsx   # Chernobyl disaster simulation
+├── hooks/
+│   ├── useAnimations.js        # Neutron and steam animations
+│   └── useDisaster.js          # Disaster progression logic
+├── data/
+│   └── scenes.js              # Scene configuration data
+├── RBMKCinematic.jsx          # Main component orchestrator
+└── App.jsx                    # Application entry point
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Getting Started
+
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Start development server**:
+   ```bash
+   npm run dev
+   ```
+
+3. **Open your browser** to `http://localhost:5173`
+
+## Technologies Used
+
+- **React 19** - Component framework
+- **Vite** - Build tool and dev server
+- **Tailwind CSS** - Styling and animations
+- **Lucide React** - Icon library
+
+## Educational Content
+
+The experience covers:
+- Nuclear fission basics
+- RBMK reactor design and components
+- How nuclear power generation works
+- The specific design flaws that led to Chernobyl
+- Timeline of the disaster events
+- Historical impact and aftermath
+
+## Architecture Benefits
+
+The refactored modular structure provides:
+- **Maintainability**: Each scene is a separate component
+- **Reusability**: Shared components and hooks
+- **Performance**: Optimized animations and state management
+- **Scalability**: Easy to add new scenes or features
+- **Testing**: Components can be tested in isolation
+
+## Scene Navigation
+
+- **Auto-play**: Scenes advance automatically every 5 seconds
+- **Manual Control**: Use the progress dots or Next button
+- **Pause/Resume**: Toggle auto-play at any time
+
+## Development
+
+Built with modern React patterns:
+- Functional components with hooks
+- Custom hooks for complex logic
+- Component composition
+- Separation of concerns
+- Clean, readable code structure
