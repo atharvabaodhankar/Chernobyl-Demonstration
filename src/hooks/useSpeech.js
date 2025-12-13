@@ -5,6 +5,7 @@ export const useSpeech = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [voices, setVoices] = useState([]);
   const [selectedVoice, setSelectedVoice] = useState(null);
+  const [speechDuration, setSpeechDuration] = useState(0);
 
   useEffect(() => {
     // Check if speech synthesis is supported
@@ -18,7 +19,7 @@ export const useSpeech = () => {
         
         // Try to find a good English voice
         const englishVoice = availableVoices.find(voice => 
-          voice.lang.startsWith('en') && voice.name.includes('Google')
+          voice.lang.startsWith('en') && (voice.name.includes('Google') || voice.name.includes('Microsoft'))
         ) || availableVoices.find(voice => 
           voice.lang.startsWith('en')
         ) || availableVoices[0];
@@ -37,22 +38,38 @@ export const useSpeech = () => {
   }, []);
 
   const speak = useCallback((text, options = {}) => {
-    if (!isSupported || !selectedVoice) return;
+    if (!isSupported || !selectedVoice) return Promise.resolve();
 
-    // Cancel any ongoing speech
-    speechSynthesis.cancel();
+    return new Promise((resolve) => {
+      // Cancel any ongoing speech
+      speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = selectedVoice;
-    utterance.rate = options.rate || 0.9;
-    utterance.pitch = options.pitch || 1;
-    utterance.volume = options.volume || 0.8;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.voice = selectedVoice;
+      utterance.rate = options.rate || 0.9;
+      utterance.pitch = options.pitch || 1;
+      utterance.volume = options.volume || 0.8;
 
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+      // Estimate speech duration (rough calculation)
+      const wordsPerMinute = 150;
+      const wordCount = text.split(' ').length;
+      const estimatedDuration = (wordCount / wordsPerMinute) * 60 * 1000;
+      setSpeechDuration(estimatedDuration);
 
-    speechSynthesis.speak(utterance);
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => {
+        setIsSpeaking(false);
+        setSpeechDuration(0);
+        resolve();
+      };
+      utterance.onerror = () => {
+        setIsSpeaking(false);
+        setSpeechDuration(0);
+        resolve();
+      };
+
+      speechSynthesis.speak(utterance);
+    });
   }, [isSupported, selectedVoice]);
 
   const stop = useCallback(() => {
@@ -77,6 +94,7 @@ export const useSpeech = () => {
     speak,
     stop,
     pause,
-    resume
+    resume,
+    speechDuration
   };
 };

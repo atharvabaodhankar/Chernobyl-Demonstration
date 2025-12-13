@@ -6,11 +6,13 @@ An interactive educational visualization of the RBMK nuclear reactor and the Che
 
 - **8 Interactive Scenes**: From reactor basics to the catastrophic events of April 26, 1986
 - **Professional Voice-Over**: Immersive narration using Web Speech API with multiple voice options
+- **Smart Auto-Play**: Waits for speech completion before advancing scenes
 - **Smooth Animations**: Neutron flows, steam bubbles, spinning turbines, and explosion effects
 - **Real-time Metrics**: Power and temperature monitoring during the disaster sequence
-- **Auto-play & Manual Navigation**: Watch automatically or control the pace yourself
+- **Fully Responsive**: Optimized for mobile, tablet, and desktop with adaptive layouts
+- **Performance Optimized**: Reduced animations on mobile for better performance
 - **Accessibility Features**: Subtitles, voice controls, and keyboard navigation
-- **Responsive Design**: Works on desktop and mobile devices
+- **Cross-Browser Compatible**: Works on all modern browsers with graceful fallbacks
 
 ## Project Structure
 
@@ -86,17 +88,25 @@ The refactored modular structure provides:
 ## Voice-Over & Navigation
 
 - **Professional Narration**: Each scene includes detailed voice-over explanation
-- **Voice Controls**: Toggle voice on/off, select different voices, adjust settings
-- **Auto-play**: Scenes advance automatically (extended timing when voice is enabled)
-- **Manual Control**: Use the progress dots or Next button
+- **Smart Timing**: Auto-play waits for speech completion before advancing
+- **Voice Controls**: Toggle voice on/off, select different voices (desktop)
+- **Manual Control**: Use progress dots or Next button
 - **Subtitles**: Real-time subtitles for accessibility
-- **Pause/Resume**: Toggle auto-play at any time
+- **Responsive Navigation**: Optimized layouts for mobile and desktop
+
+## Responsive Design
+
+- **Mobile First**: Touch-friendly controls and optimized layouts
+- **Adaptive Animations**: Reduced particle count on mobile for performance
+- **Flexible Typography**: Scales from mobile (text-sm) to desktop (text-7xl)
+- **Smart Navigation**: Stacked layout on mobile, horizontal on desktop
+- **Performance**: Optimized animations and reduced complexity on smaller screens
 
 ## Voice Features
 
 - **Web Speech API**: Uses browser's built-in text-to-speech
-- **Multiple Voices**: Choose from available system voices
-- **Smart Timing**: Auto-play adjusts to allow narration to complete
+- **Multiple Voices**: Choose from available system voices (desktop)
+- **Promise-Based**: Proper async handling for speech completion
 - **Disaster Narration**: Special commentary during the Chernobyl sequence
 - **Accessibility**: Subtitles and voice controls for all users
 

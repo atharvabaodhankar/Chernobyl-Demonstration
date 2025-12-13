@@ -50,16 +50,16 @@ const DisasterScene = ({
   return (
     <div className="space-y-8">
       {/* Disaster Timeline */}
-      <div className="text-center mb-8">
-        <h2 className="text-4xl font-thin mb-2">{getDisasterTitle()}</h2>
-        <p className="text-gray-400">{getDisasterDescription()}</p>
+      <div className="text-center mb-6 sm:mb-8 px-4">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-thin mb-2">{getDisasterTitle()}</h2>
+        <p className="text-sm sm:text-base text-gray-400">{getDisasterDescription()}</p>
       </div>
 
       {/* Reactor visualization during disaster */}
-      <div className="flex items-center justify-center gap-12">
+      <div className="flex flex-col lg:flex-row items-center justify-center gap-6 sm:gap-8 lg:gap-12">
         {/* Reactor */}
         <div className="relative">
-          <div className="w-80 h-96 bg-gradient-to-b from-gray-900 to-gray-800 rounded-lg border-4 border-gray-700 relative overflow-hidden">
+          <div className="w-64 h-80 sm:w-80 sm:h-96 bg-gradient-to-b from-gray-900 to-gray-800 rounded-lg border-2 sm:border-4 border-gray-700 relative overflow-hidden">
             {/* Graphite blocks getting hot */}
             <div className="absolute inset-0 grid grid-cols-6 grid-rows-8 gap-1 p-3">
               {[...Array(48)].map((_, i) => (
@@ -172,9 +172,9 @@ const DisasterScene = ({
         </div>
 
         {/* Metrics */}
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6 w-full max-w-sm lg:max-w-none">
           {/* Power */}
-          <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-lg p-6 border border-gray-700 w-80">
+          <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-lg p-4 sm:p-6 border border-gray-700 w-full lg:w-80">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm font-semibold text-gray-400">POWER</span>
               <span className={`text-3xl font-bold ${
@@ -201,7 +201,7 @@ const DisasterScene = ({
           </div>
 
           {/* Temperature */}
-          <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-lg p-6 border border-gray-700 w-80">
+          <div className="bg-gray-800 bg-opacity-50 backdrop-blur-sm rounded-lg p-4 sm:p-6 border border-gray-700 w-full lg:w-80">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm font-semibold text-gray-400">TEMPERATURE</span>
               <span className={`text-3xl font-bold ${

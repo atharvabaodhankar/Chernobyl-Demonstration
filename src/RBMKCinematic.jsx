@@ -22,14 +22,18 @@ import { narrationTexts, disasterNarration } from './data/narration';
 import { useAnimations } from './hooks/useAnimations';
 import { useDisaster } from './hooks/useDisaster';
 import { useSpeech } from './hooks/useSpeech';
+import { useResponsive } from './hooks/useResponsive';
+import { useSwipeGesture } from './hooks/useSwipeGesture';
 
 const RBMKCinematic = () => {
   const [scene, setScene] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [hasNarrated, setHasNarrated] = useState(new Set());
+  const [speechComplete, setSpeechComplete] = useState(true);
 
-  // Custom hooks for animations, disaster logic, and speech
+  // Custom hooks for animations, disaster logic, speech, and responsive design
+  const { isMobile, screenSize } = useResponsive();
   const { neutronPositions, steamBubbles } = useAnimations(scene);
   const { disasterStep, power, temp, explosion } = useDisaster(scene);
   const { 
@@ -39,7 +43,8 @@ const RBMKCinematic = () => {
     selectedVoice, 
     setSelectedVoice, 
     speak, 
-    stop 
+    stop,
+    speechDuration 
   } = useSpeech();
 
   // Voice narration for scene changes
@@ -49,14 +54,20 @@ const RBMKCinematic = () => {
       const narration = narrationTexts[scene];
       
       if (narration) {
+        setSpeechComplete(false);
         // Delay narration slightly to let scene transition complete
-        const timer = setTimeout(() => {
-          speak(narration.text, { rate: 0.85, pitch: 1.1 });
+        const timer = setTimeout(async () => {
+          await speak(narration.text, { rate: 0.85, pitch: 1.1 });
           setHasNarrated(prev => new Set([...prev, scene]));
+          setSpeechComplete(true);
         }, 800);
         
         return () => clearTimeout(timer);
+      } else {
+        setSpeechComplete(true);
       }
+    } else {
+      setSpeechComplete(true);
     }
   }, [scene, voiceEnabled, hasNarrated, speak]);
 
@@ -69,9 +80,11 @@ const RBMKCinematic = () => {
         const narration = disasterNarration[disasterStep];
         
         if (narration) {
-          const timer = setTimeout(() => {
-            speak(narration, { rate: 0.9, pitch: 1.0 });
+          setSpeechComplete(false);
+          const timer = setTimeout(async () => {
+            await speak(narration, { rate: 0.9, pitch: 1.0 });
             setHasNarrated(prev => new Set([...prev, narrationKey]));
+            setSpeechComplete(true);
           }, 500);
           
           return () => clearTimeout(timer);
@@ -80,19 +93,27 @@ const RBMKCinematic = () => {
     }
   }, [scene, disasterStep, voiceEnabled, hasNarrated, speak]);
 
-  // Auto-play functionality with voice consideration
+  // Auto-play functionality with proper speech completion waiting
   useEffect(() => {
     if (autoPlay && scene < 7) {
-      // Extend timing if voice is enabled to allow narration to complete
-      const delay = voiceEnabled ? 8000 : 5000;
-      const timer = setTimeout(() => setScene(scene + 1), delay);
-      return () => clearTimeout(timer);
+      if (voiceEnabled) {
+        // Wait for speech to complete, then add a buffer time
+        if (speechComplete) {
+          const timer = setTimeout(() => setScene(scene + 1), 3000); // 3 second buffer after speech
+          return () => clearTimeout(timer);
+        }
+      } else {
+        // No voice, use standard timing
+        const timer = setTimeout(() => setScene(scene + 1), 5000);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [scene, autoPlay, voiceEnabled]);
+  }, [scene, autoPlay, voiceEnabled, speechComplete]);
 
-  // Handle scene changes - stop current narration and reset narration tracking for new scenes
+  // Handle scene changes - stop current narration and reset speech state
   const handleSceneChange = (newScene) => {
     stop(); // Stop current narration
+    setSpeechComplete(true); // Reset speech state
     setScene(newScene);
     // Don't reset hasNarrated to allow users to replay scenes without re-narration
   };
@@ -105,6 +126,21 @@ const RBMKCinematic = () => {
     setVoiceEnabled(enabled);
   };
 
+  // Swipe gestures for mobile navigation
+  const handleSwipeLeft = () => {
+    if (scene < scenes.length - 1) {
+      handleSceneChange(scene + 1);
+    }
+  };
+
+  const handleSwipeRight = () => {
+    if (scene > 0) {
+      handleSceneChange(scene - 1);
+    }
+  };
+
+  const swipeHandlers = useSwipeGesture(handleSwipeLeft, handleSwipeRight);
+
   const currentScene = scenes[scene];
 
   const renderScene = () => {
@@ -114,11 +150,11 @@ const RBMKCinematic = () => {
       case 1:
         return <UraniumFuelScene currentScene={currentScene} />;
       case 2:
-        return <GraphiteModeratorScene currentScene={currentScene} neutronPositions={neutronPositions} />;
+        return <GraphiteModeratorScene currentScene={currentScene} neutronPositions={isMobile ? neutronPositions.slice(0, 4) : neutronPositions} />;
       case 3:
         return <WaterCoolantScene currentScene={currentScene} />;
       case 4:
-        return <PowerGenerationScene currentScene={currentScene} steamBubbles={steamBubbles} />;
+        return <PowerGenerationScene currentScene={currentScene} steamBubbles={isMobile ? steamBubbles.slice(0, 6) : steamBubbles} />;
       case 5:
         return <ControlRodsScene currentScene={currentScene} />;
       case 6:
@@ -154,7 +190,10 @@ const RBMKCinematic = () => {
           onStop={stop}
         />
         
-        <div className="relative z-10 w-full max-w-6xl px-8">
+        <div 
+          className="relative z-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8"
+          {...(isMobile ? swipeHandlers : {})}
+        >
           {renderScene()}
         </div>
 
